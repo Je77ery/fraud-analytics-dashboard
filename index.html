@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fraud Analytics Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #0d1117; color: #e6edf3; font-family: 'Segoe UI', system-ui, sans-serif; min-height: 100vh; }
+
+  header { background: #161b22; border-bottom: 1px solid #30363d; padding: 18px 28px; display: flex; align-items: center; justify-content: space-between; }
+  header h1 { font-size: 1.3rem; font-weight: 600; color: #e6edf3; letter-spacing: .3px; }
+  header span { font-size: .8rem; color: #8b949e; }
+  .badge { background: #da3633; color: #fff; font-size: .7rem; font-weight: 700; padding: 2px 8px; border-radius: 20px; margin-left: 10px; }
+
+  .container { padding: 24px 28px; max-width: 1400px; margin: 0 auto; }
+
+  /* KPI cards */
+  .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+  .kpi { background: #161b22; border: 1px solid #30363d; border-radius: 10px; padding: 20px 22px; position: relative; overflow: hidden; }
+  .kpi::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+  .kpi.blue::before { background: #388bfd; }
+  .kpi.red::before { background: #da3633; }
+  .kpi.orange::before { background: #d29922; }
+  .kpi.green::before { background: #3fb950; }
+  .kpi label { font-size: .72rem; color: #8b949e; text-transform: uppercase; letter-spacing: .8px; display: block; margin-bottom: 8px; }
+  .kpi .value { font-size: 2rem; font-weight: 700; line-height: 1; }
+  .kpi .value.red { color: #f85149; }
+  .kpi .value.blue { color: #388bfd; }
+  .kpi .value.orange { color: #e3b341; }
+  .kpi .value.green { color: #3fb950; }
+  .kpi .sub { font-size: .75rem; color: #8b949e; margin-top: 6px; }
+
+  /* Chart grid */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .grid-3 { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .grid-full { margin-bottom: 16px; }
+
+  .card { background: #161b22; border: 1px solid #30363d; border-radius: 10px; padding: 20px; }
+  .card h3 { font-size: .82rem; color: #8b949e; text-transform: uppercase; letter-spacing: .8px; margin-bottom: 16px; font-weight: 600; }
+  .chart-wrap { position: relative; }
+
+  /* Insight callouts */
+  .insight-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+  .insight { background: #161b22; border: 1px solid #30363d; border-left: 3px solid #da3633; border-radius: 10px; padding: 14px 16px; }
+  .insight .icon { font-size: 1.2rem; margin-bottom: 6px; }
+  .insight strong { display: block; font-size: .9rem; color: #e6edf3; margin-bottom: 4px; }
+  .insight p { font-size: .78rem; color: #8b949e; line-height: 1.5; }
+
+  /* Filter bar */
+  .filter-bar { background: #161b22; border: 1px solid #30363d; border-radius: 10px; padding: 14px 20px; margin-bottom: 20px; display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+  .filter-bar label { font-size: .78rem; color: #8b949e; }
+  .filter-bar select { background: #21262d; border: 1px solid #30363d; color: #e6edf3; padding: 6px 12px; border-radius: 6px; font-size: .82rem; cursor: pointer; }
+  .filter-bar select:focus { outline: none; border-color: #388bfd; }
+  .toggle-group { display: flex; gap: 8px; align-items: center; }
+  .toggle-btn { background: #21262d; border: 1px solid #30363d; color: #8b949e; padding: 5px 14px; border-radius: 6px; font-size: .78rem; cursor: pointer; transition: all .15s; }
+  .toggle-btn.active { background: #1f6feb; border-color: #388bfd; color: #fff; }
+
+  footer { text-align: center; color: #484f58; font-size: .72rem; padding: 24px; border-top: 1px solid #21262d; margin-top: 8px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Fraud Analytics Dashboard <span class="badge">LIVE</span></h1>
+  </div>
+  <span>Dataset: fraudTest.csv &nbsp;|&nbsp; 555,719 transactions &nbsp;|&nbsp; Jun – Dec 2020</span>
+</header>
+
+<div class="container">
+
+  <!-- KPI Row -->
+  <div class="kpi-row">
+    <div class="kpi blue">
+      <label>Total Transactions</label>
+      <div class="value blue">555,719</div>
+      <div class="sub">Jun – Dec 2020</div>
+    </div>
+    <div class="kpi red">
+      <label>Fraud Cases</label>
+      <div class="value red">2,145</div>
+      <div class="sub">0.39% of all transactions</div>
+    </div>
+    <div class="kpi orange">
+      <label>Total Fraud Value</label>
+      <div class="value orange">$1.13M</div>
+      <div class="sub">Avg fraud txn: $528</div>
+    </div>
+    <div class="kpi green">
+      <label>Avg Legit Transaction</label>
+      <div class="value green">$67.61</div>
+      <div class="sub">vs $528 for fraud (7.8× higher)</div>
+    </div>
+  </div>
+
+  <!-- Key Insights -->
+  <div class="insight-row">
+    <div class="insight">
+      <div class="icon">🕙</div>
+      <strong>Night-time fraud spike</strong>
+      <p>22:00–23:00 accounts for 51% of all fraud. Fraud rate hits 1.94% at 10pm vs 0.06% during business hours — a 32× difference.</p>
+    </div>
+    <div class="insight">
+      <div class="icon">💳</div>
+      <strong>High-value = high-risk</strong>
+      <p>Transactions over $500 carry a 17% fraud rate. Under $200, the rate drops to 0.03%. Amount is the strongest single fraud predictor.</p>
+    </div>
+    <div class="insight">
+      <div class="icon">🛒</div>
+      <strong>Online shopping most exposed</strong>
+      <p>shopping_net (1.21%) and misc_net (0.98%) have the highest fraud rates — card-not-present channels are 3–8× riskier than in-store.</p>
+    </div>
+  </div>
+
+  <!-- Filter bar -->
+  <div class="filter-bar">
+    <span style="color:#e6edf3; font-size:.82rem; font-weight:600;">View mode:</span>
+    <div class="toggle-group">
+      <button class="toggle-btn active" onclick="setMode('count', this)">Fraud Count</button>
+      <button class="toggle-btn" onclick="setMode('rate', this)">Fraud Rate %</button>
+    </div>
+  </div>
+
+  <!-- Charts row 1 -->
+  <div class="grid-2">
+    <div class="card">
+      <h3>Fraud by Merchant Category</h3>
+      <div class="chart-wrap" style="height:280px">
+        <canvas id="catChart"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Fraud Rate by Hour of Day</h3>
+      <div class="chart-wrap" style="height:280px">
+        <canvas id="hourChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts row 2 -->
+  <div class="grid-2">
+    <div class="card">
+      <h3>Fraud by Transaction Amount Range</h3>
+      <div class="chart-wrap" style="height:240px">
+        <canvas id="amtChart"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Top 10 States by Fraud Count</h3>
+      <div class="chart-wrap" style="height:240px">
+        <canvas id="stateChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts row 3 -->
+  <div class="grid-3">
+    <div class="card">
+      <h3>Monthly Fraud Trend</h3>
+      <div class="chart-wrap" style="height:220px">
+        <canvas id="monthChart"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Fraud by Gender</h3>
+      <div class="chart-wrap" style="height:220px; display:flex; align-items:center; justify-content:center;">
+        <canvas id="genderChart"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Legitimate vs Fraudulent</h3>
+      <div class="chart-wrap" style="height:220px; display:flex; align-items:center; justify-content:center;">
+        <canvas id="splitChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer>Fraud Analytics Dashboard &nbsp;|&nbsp; Built on fraudTest.csv (Kaggle Credit Card Fraud Detection) &nbsp;|&nbsp; 555,719 transactions, Jun–Dec 2020</footer>
+
+<script>
+Chart.defaults.color = '#8b949e';
+Chart.defaults.font.family = "'Segoe UI', system-ui, sans-serif";
+Chart.defaults.font.size = 11;
+
+const FRAUD_RED = '#f85149';
+const LEGIT_BLUE = '#388bfd';
+const AMBER = '#e3b341';
+const GREEN = '#3fb950';
+const GRID = '#21262d';
+
+function gridOpts(horizontal) {
+  return {
+    x: { grid: { color: horizontal ? GRID : 'transparent' }, ticks: { color: '#8b949e' } },
+    y: { grid: { color: horizontal ? 'transparent' : GRID }, ticks: { color: '#8b949e' } }
+  };
+}
+
+// --- CATEGORY CHART ---
+const catLabels = ['shopping_net','grocery_pos','misc_net','shopping_pos','gas_transport','misc_pos','personal_care','kids_pets','home','entertainment','food_dining','health_fitness','travel','grocery_net'];
+const catCount  = [506,485,267,213,154,72,70,65,67,59,54,52,40,41];
+const catRate   = [1.21,0.92,0.98,0.43,0.27,0.21,0.18,0.13,0.13,0.15,0.14,0.14,0.23,0.21];
+
+let catChart = new Chart(document.getElementById('catChart'), {
+  type: 'bar',
+  data: {
+    labels: catLabels.map(l => l.replace('_',' ')),
+    datasets: [{
+      label: 'Fraud Cases',
+      data: catCount,
+      backgroundColor: catLabels.map(l => l.includes('net') ? '#f85149cc' : '#388bfdcc'),
+      borderRadius: 4,
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: {
+      callbacks: { label: ctx => ` ${ctx.raw} fraud cases (${catRate[ctx.dataIndex]}% rate)` }
+    }},
+    scales: { x: { grid: { color: GRID }, ticks: { color: '#8b949e' } }, y: { grid: { color: 'transparent' }, ticks: { color: '#8b949e', font: { size: 10 } } } }
+  }
+});
+
+// --- HOUR CHART ---
+const hourLabels = Array.from({length:24}, (_,i) => `${String(i).padStart(2,'0')}:00`);
+const hourFraud  = [188,169,168,194,15,20,14,16,10,14,12,17,17,14,14,21,21,16,30,24,36,27,550,538];
+const hourRate   = [1.04,0.92,0.93,1.07,0.08,0.11,0.08,0.09,0.06,0.08,0.07,0.09,0.06,0.05,0.05,0.07,0.07,0.06,0.11,0.09,0.13,0.1,1.94,1.87];
+
+let hourChart = new Chart(document.getElementById('hourChart'), {
+  type: 'line',
+  data: {
+    labels: hourLabels,
+    datasets: [{
+      label: 'Fraud Rate %',
+      data: hourRate,
+      borderColor: FRAUD_RED,
+      backgroundColor: 'rgba(248,81,73,0.15)',
+      fill: true,
+      tension: 0.4,
+      pointRadius: hourRate.map(r => r > 0.5 ? 6 : 3),
+      pointBackgroundColor: FRAUD_RED,
+      borderWidth: 2,
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: {
+      callbacks: { label: ctx => ` ${ctx.raw}% fraud rate (${hourFraud[ctx.dataIndex]} cases)` }
+    }},
+    scales: {
+      x: { grid: { color: GRID }, ticks: { color: '#8b949e', maxRotation: 45 } },
+      y: { grid: { color: GRID }, ticks: { color: '#8b949e', callback: v => v + '%' } }
+    }
+  }
+});
+
+// --- AMOUNT CHART ---
+const amtLabels = ['Under $50','$50–200','$200–500','$500–1,000','$1,000+'];
+const amtCount  = [462,72,575,760,276];
+const amtRate   = [0.16,0.03,2.98,16.91,17.44];
+const amtTotal  = [288883,241483,19275,4495,1583];
+
+let amtChart = new Chart(document.getElementById('amtChart'), {
+  type: 'bar',
+  data: {
+    labels: amtLabels,
+    datasets: [{
+      label: 'Fraud Cases',
+      data: amtCount,
+      backgroundColor: ['#388bfd99','#388bfd99','#e3b34199','#f8514999','#f85149'],
+      borderRadius: 5,
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: {
+      callbacks: { label: ctx => ` ${ctx.raw} cases | ${amtRate[ctx.dataIndex]}% fraud rate` }
+    }},
+    scales: {
+      x: { grid: { color: 'transparent' }, ticks: { color: '#8b949e' } },
+      y: { grid: { color: GRID }, ticks: { color: '#8b949e' } }
+    }
+  }
+});
+
+// --- STATE CHART ---
+const stateLabels = ['NY','PA','TX','CA','IL','VA','IN','MN','MO','IA'];
+const stateFraud  = [175,114,113,76,76,75,75,73,71,69];
+const stateRate   = [0.49,0.33,0.28,0.31,0.4,0.6,0.63,0.53,0.43,0.58];
+
+let stateChart = new Chart(document.getElementById('stateChart'), {
+  type: 'bar',
+  data: {
+    labels: stateLabels,
+    datasets: [{
+      label: 'Fraud Cases',
+      data: stateFraud,
+      backgroundColor: '#388bfdcc',
+      borderRadius: 4,
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: {
+      callbacks: { label: ctx => ` ${ctx.raw} cases | ${stateRate[ctx.dataIndex]}% rate` }
+    }},
+    scales: {
+      x: { grid: { color: 'transparent' }, ticks: { color: '#8b949e' } },
+      y: { grid: { color: GRID }, ticks: { color: '#8b949e' } }
+    }
+  }
+});
+
+// --- MONTH CHART ---
+const monthLabels = ['Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const monthFraud  = [133,321,415,340,384,294,258];
+const monthRate   = [0.442,0.374,0.468,0.489,0.554,0.405,0.185];
+const monthTotal  = [30058,85848,88759,69533,69348,72635,139538];
+
+let monthChart = new Chart(document.getElementById('monthChart'), {
+  type: 'line',
+  data: {
+    labels: monthLabels,
+    datasets: [
+      {
+        label: 'Fraud Cases',
+        data: monthFraud,
+        borderColor: FRAUD_RED,
+        backgroundColor: 'rgba(248,81,73,0.1)',
+        fill: true,
+        tension: 0.4,
+        pointRadius: 5,
+        pointBackgroundColor: FRAUD_RED,
+        yAxisID: 'y',
+      },
+      {
+        label: 'Fraud Rate %',
+        data: monthRate,
+        borderColor: AMBER,
+        borderDash: [4,3],
+        tension: 0.4,
+        pointRadius: 4,
+        pointBackgroundColor: AMBER,
+        yAxisID: 'y2',
+      }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { labels: { color: '#8b949e', boxWidth: 12, font: { size: 11 } } }, tooltip: {
+      callbacks: { label: ctx => ctx.datasetIndex === 0 ? ` ${ctx.raw} cases` : ` ${ctx.raw}% rate` }
+    }},
+    scales: {
+      x: { grid: { color: GRID }, ticks: { color: '#8b949e' } },
+      y: { grid: { color: GRID }, ticks: { color: '#8b949e' }, title: { display: true, text: 'Cases', color: '#8b949e', font: { size: 10 } } },
+      y2: { position: 'right', grid: { color: 'transparent' }, ticks: { color: AMBER, callback: v => (Math.round(v*100)/100) + '%' }, title: { display: true, text: 'Rate %', color: AMBER, font: { size: 10 } } }
+    }
+  }
+});
+
+// --- GENDER CHART ---
+new Chart(document.getElementById('genderChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Male (981)', 'Female (1,164)'],
+    datasets: [{
+      data: [981, 1164],
+      backgroundColor: ['#388bfd', '#e3b341'],
+      borderColor: '#161b22',
+      borderWidth: 3,
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { position: 'bottom', labels: { color: '#8b949e', boxWidth: 12, padding: 12 } },
+      tooltip: { callbacks: { label: ctx => ` ${ctx.label}: ${ctx.raw.toLocaleString()} fraud cases` } }
+    },
+    cutout: '65%'
+  }
+});
+
+// --- SPLIT CHART ---
+new Chart(document.getElementById('splitChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Legitimate (553,574)', 'Fraudulent (2,145)'],
+    datasets: [{
+      data: [553574, 2145],
+      backgroundColor: ['#388bfd', '#f85149'],
+      borderColor: '#161b22',
+      borderWidth: 3,
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { position: 'bottom', labels: { color: '#8b949e', boxWidth: 12, padding: 12 } },
+      tooltip: { callbacks: { label: ctx => ` ${ctx.label}: ${ctx.raw.toLocaleString()}` } }
+    },
+    cutout: '65%'
+  }
+});
+
+// --- TOGGLE MODE ---
+let currentMode = 'count';
+function setMode(mode, btn) {
+  currentMode = mode;
+  document.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+
+  if (mode === 'count') {
+    catChart.data.datasets[0].data = catCount;
+    catChart.data.datasets[0].label = 'Fraud Cases';
+    catChart.options.plugins.tooltip.callbacks.label = ctx => ` ${ctx.raw} fraud cases (${catRate[ctx.dataIndex]}% rate)`;
+
+    stateChart.data.datasets[0].data = stateFraud;
+    stateChart.data.datasets[0].label = 'Fraud Cases';
+    stateChart.options.plugins.tooltip.callbacks.label = ctx => ` ${ctx.raw} cases | ${stateRate[ctx.dataIndex]}% rate`;
+
+    amtChart.data.datasets[0].data = amtCount;
+    amtChart.data.datasets[0].label = 'Fraud Cases';
+
+    monthChart.data.datasets[0].data = monthFraud;
+  } else {
+    catChart.data.datasets[0].data = catRate;
+    catChart.data.datasets[0].label = 'Fraud Rate %';
+    catChart.options.plugins.tooltip.callbacks.label = ctx => ` ${ctx.raw}% fraud rate (${catCount[catLabels.indexOf(catLabels[ctx.dataIndex])]} cases)`;
+
+    stateChart.data.datasets[0].data = stateRate;
+    stateChart.data.datasets[0].label = 'Fraud Rate %';
+    stateChart.options.plugins.tooltip.callbacks.label = ctx => ` ${ctx.raw}% rate | ${stateFraud[ctx.dataIndex]} cases`;
+
+    amtChart.data.datasets[0].data = amtRate;
+    amtChart.data.datasets[0].label = 'Fraud Rate %';
+
+    monthChart.data.datasets[0].data = monthRate;
+  }
+
+  [catChart, stateChart, amtChart, monthChart].forEach(c => c.update());
+}
+</script>
+</body>
+</html>
