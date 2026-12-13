@@ -56,14 +56,7 @@ The full set (7 measures, 7 calculated columns) is in [`dax/measures.dax`](dax/m
 
 `fraudTest.csv`: 555,719 rows, 23 columns, 1 Jun 2020 to 31 Dec 2020. This is the public **simulated** credit card transaction dataset (generated with the Sparkov data generator, published on Kaggle as *Credit Card Transactions Fraud Detection Dataset*). It contains **no real customer data**: names, addresses and card numbers are synthetic.
 
-The file is 150 MB, which exceeds GitHub's file limits, so it is stored as a gzip split into three parts under `data/`. To rebuild it:
-
-```bash
-cd data
-cat fraudTest.csv.gz.part* | gunzip > fraudTest.csv
-```
-
-For a quick look, use `data/fraudTest_sample_5000_rows.csv` (the first 5,000 rows).
+The full file is 150 MB, which exceeds GitHub's file size limits, so this repo includes `data/fraudTest_sample_5000_rows.csv` (the first 5,000 rows, same schema). Download the complete dataset from Kaggle: search for *Credit Card Transactions Fraud Detection Dataset* and use `fraudTest.csv`.
 
 ## Run it
 
