@@ -1,0 +1,63 @@
+// =====================================================================
+// Fraud Analytics Dashboard - DAX
+// Table: fraudTransactions (loaded from data/fraudTest.csv)
+// =====================================================================
+
+// ---------------------------------------------------------------------
+// CALCULATED COLUMNS
+// ---------------------------------------------------------------------
+
+Hour of Day =
+HOUR ( TIMEVALUE ( RIGHT ( fraudTransactions[trans_date_trans_time], 8 ) ) )
+
+Month Label =
+FORMAT ( DATEVALUE ( LEFT ( fraudTransactions[trans_date_trans_time], 10 ) ), "MMM YYYY" )
+
+// Numeric key used to sort Month Label chronologically
+Month Sort =
+VALUE ( FORMAT ( DATEVALUE ( LEFT ( fraudTransactions[trans_date_trans_time], 10 ) ), "YYYYMM" ) )
+
+Day of Week =
+FORMAT ( DATEVALUE ( LEFT ( fraudTransactions[trans_date_trans_time], 10 ) ), "dddd" )
+
+// Numeric key used to sort Day of Week Monday -> Sunday
+Day Sort =
+WEEKDAY ( DATEVALUE ( LEFT ( fraudTransactions[trans_date_trans_time], 10 ) ), 2 )
+
+Amount Bucket =
+SWITCH (
+    TRUE (),
+    fraudTransactions[amt] < 10,    "Under $10",
+    fraudTransactions[amt] < 50,    "$10-$50",
+    fraudTransactions[amt] < 200,   "$50-$200",
+    fraudTransactions[amt] < 1000,  "$200-$1000",
+    "Over $1000"
+)
+
+Fraud Label =
+IF ( fraudTransactions[is_fraud] = 1, "Fraud", "Legitimate" )
+
+// ---------------------------------------------------------------------
+// MEASURES
+// ---------------------------------------------------------------------
+
+Total Transactions =
+COUNTROWS ( fraudTransactions )
+
+Fraud Cases =
+CALCULATE ( COUNTROWS ( fraudTransactions ), fraudTransactions[is_fraud] = 1 )
+
+Legitimate Cases =
+CALCULATE ( COUNTROWS ( fraudTransactions ), fraudTransactions[is_fraud] = 0 )
+
+Fraud Rate % =
+DIVIDE ( [Fraud Cases], [Total Transactions] ) * 100
+
+Total Fraud Value =
+CALCULATE ( SUM ( fraudTransactions[amt] ), fraudTransactions[is_fraud] = 1 )
+
+Avg Fraud Amount =
+DIVIDE ( [Total Fraud Value], [Fraud Cases] )
+
+Avg Legit Amount =
+CALCULATE ( AVERAGE ( fraudTransactions[amt] ), fraudTransactions[is_fraud] = 0 )
