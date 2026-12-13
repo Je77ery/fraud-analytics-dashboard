@@ -29,7 +29,7 @@ All figures were checked against the raw CSV with pandas.
 ```
 index.html                   Standalone interactive HTML dashboard (Chart.js)
 dax/measures.dax             All DAX calculated columns and measures used in Power BI
-data/                        Full dataset (split gzip, see below) + a 5,000-row sample
+data/                      5,000-row sample of the dataset (full file on Kaggle)
 assets/                      Screenshots and demo GIF
 ```
 
